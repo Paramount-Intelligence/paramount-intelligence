@@ -8,22 +8,31 @@ import type { CaseCardData } from "@/lib/case-cards";
 
 const PER_PAGE = 12;
 
+// Search terms that mean the same thing: a card whose search text has one of them is also found by the others
+// (searching "Private Equity" finds the cards that say "PE-backed", and the reverse).
+const SYNONYMS: string[][] = [["pe-backed", "pe backed", "private equity"]];
+
+const searchable = (text: string) => {
+  const h = text.toLowerCase();
+  const extra = SYNONYMS.filter((group) => group.some((term) => h.includes(term))).flat();
+  return extra.length ? `${h} ${extra.join(" ")}` : h;
+};
+
 /**
  * Case study search and paging, as in the reference (case-studies.html and site.js): every word typed must
- * appear in a card's search text; 12 cards a page; the other cards stay in the grid, hidden.
+ * appear in a card's search text (or a synonym of a term in it, SYNONYMS); 12 cards a page; the other cards stay in the
+ * grid, hidden.
  */
 export default function CaseArchive({ cards }: { cards: CaseCardData[] }) {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const grid = useRef<HTMLDivElement>(null);
 
+  const index = useMemo(() => cards.map((c) => searchable(c.search)), [cards]);
   const list = useMemo(() => {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return cards.filter((c) => {
-      const h = c.search.toLowerCase();
-      return words.every((w) => h.includes(w));
-    });
-  }, [cards, query]);
+    return cards.filter((_, i) => words.every((w) => index[i].includes(w)));
+  }, [cards, index, query]);
 
   const total = list.length;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
