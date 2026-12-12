@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://paramountintelligence.co";
+// The site's real address: Vercel serves the site on www and redirects the bare domain to it. Canonical links, the sitemap
+// and the link preview tags (og:url, og:image) must use it, or LinkedIn and Slack go through a redirect on every fetch.
+export const SITE_URL = "https://www.paramountintelligence.co";
 export const SITE_NAME = "Paramount Intelligence";
 
 // Link preview image (LinkedIn, Slack, X, WhatsApp): the logo mark alone, centred on a white 640 x 640 square with wide
