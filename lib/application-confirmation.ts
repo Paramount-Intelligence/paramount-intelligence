@@ -19,7 +19,7 @@ export type Confirmation = { subject: string; text: string; html: string };
 const NAVY = "#0F256E";
 const TEXT = "#2B3245";
 const MUTED = "#646C7E";
-const SITE = SITE_URL.replace(/^https?:\/\//, "");
+const SITE = "paramountintelligence.co"; // shown under the sign-off, as before
 const OPEN_POSITIONS = `${SITE_URL}/careers/open-positions`;
 const FOOTER = "This is an automated confirmation. Please do not share confidential client information in your application.";
 
