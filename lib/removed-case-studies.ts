@@ -37,6 +37,18 @@ export const REMOVED_CASE_STUDIES: { card: string; slug: string }[] = [
 ];
 
 /**
+ * Full case study pages hidden from the website for now (Ali, 16 Dec 2026), not removed. They are treated like the removed
+ * case studies: their cards come off every page, their pages return 404, and the sitemap and the public case study API
+ * leave them out. Their content stays in content/case-studies/<key> and their CaseCard and CaseStudy rows stay in /admin,
+ * so taking one off this list brings it back.
+ */
+export const HIDDEN_FOR_NOW: { card: string; slug: string }[] = [
+  { card: "32", slug: "ai-powered-investor-email-processing-and-crm-data-structuring" },
+  { card: "25", slug: "ai-enablement-and-workflow-automation-for-staffing-and-consultancy-firm" },
+  { card: "28", slug: "ai-agents-for-talent-matching-and-automated-talent-project-mapping" },
+];
+
+/**
  * Cards taken off the website that a page still shows, as work in progress with no link (no case study page yet).
  * None at present: card 47 had been one until its page was added (22 Oct 2026).
  */
@@ -50,11 +62,19 @@ export const RENAMED_CASE_STUDY_SLUGS: [string, string][] = [
   ["flexagon-implementation-execution-portal", "implementation-execution-portal"],
 ];
 
-/** Slugs the site and the public API never show: the removed case studies, and CaseStudy rows still stored under an
- * old slug (they name the client). */
-export const HIDDEN_CASE_STUDY_SLUGS = [...REMOVED_CASE_STUDIES.map((c) => c.slug), ...RENAMED_CASE_STUDY_SLUGS.map(([from]) => from)];
+/** Slugs the site and the public API never show: the removed case studies, the ones hidden for now, and CaseStudy rows
+ * still stored under an old slug (they name the client). */
+export const HIDDEN_CASE_STUDY_SLUGS = [
+  ...REMOVED_CASE_STUDIES.map((c) => c.slug),
+  ...HIDDEN_FOR_NOW.map((c) => c.slug),
+  ...RENAMED_CASE_STUDY_SLUGS.map(([from]) => from),
+];
 
 const SLUGS = new Set(HIDDEN_CASE_STUDY_SLUGS);
 
-/** True for a case study taken off the website, or a row still stored under a renamed slug. */
+/** True for a case study taken off the website or hidden for now, or a row still stored under a renamed slug. */
 export const isRemovedCaseStudy = (slug: string | null | undefined) => !!slug && SLUGS.has(slug);
+
+/** The same, for a route ("/case-studies/<slug>"). */
+export const isRemovedCaseStudyRoute = (route: string | null | undefined) =>
+  !!route && route.startsWith("/case-studies/") && SLUGS.has(route.slice("/case-studies/".length));
