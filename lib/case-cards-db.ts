@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { CaseCard } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CASE_CARDS, OFF_SITE_CASE_CARDS, type CaseCardData } from "@/lib/case-cards";
-import { isRemovedCaseStudy, SHOWN_WITHOUT_LINK } from "@/lib/removed-case-studies";
+import { isRemovedCaseStudy, isRemovedCaseStudyRoute, SHOWN_WITHOUT_LINK } from "@/lib/removed-case-studies";
 
 /** A CaseCard row in the shape the card components use. */
 export const toCardData = (c: CaseCard): CaseCardData => ({
@@ -36,7 +36,7 @@ export const getCaseCards = cache(async (): Promise<CaseCardData[]> => {
   } catch (error) {
     console.error("case cards: could not read the CaseCard table, using the built-in cards", error);
   }
-  return CASE_CARDS;
+  return CASE_CARDS.filter((c) => !isRemovedCaseStudyRoute(c.route));
 });
 
 /** One published card by number ("07"), or null. */

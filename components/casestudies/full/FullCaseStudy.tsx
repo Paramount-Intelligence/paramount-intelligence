@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getCaseCardByRoute } from "@/lib/case-cards-db";
 import { pageMetadata } from "@/lib/metadata";
 import { isCaseStudyOnHold } from "@/lib/case-studies-on-hold";
+import { isRemovedCaseStudyRoute } from "@/lib/removed-case-studies";
 import { caveat, montserratItalic } from "@/app/fonts/case-study-fonts";
 import CaseStudyScripts from "./CaseStudyScripts";
 import CaseStudyOnHold from "./CaseStudyOnHold";
@@ -28,6 +30,7 @@ function page(key: string) {
 /** The page's own title and description; most reference pages have no description, so their card summary. */
 export async function caseStudyMetadata(key: string): Promise<Metadata> {
   const { title, description, slug } = page(key);
+  if (isRemovedCaseStudyRoute(slug)) return { robots: { index: false, follow: false } };
   const summary = description ? undefined : (await getCaseCardByRoute(slug))?.summary;
   const metadata = pageMetadata({ title, description: description ?? summary, path: slug });
   // Held back while in progress (lib/case-studies-on-hold.ts): kept out of search results until it is published.
@@ -41,6 +44,8 @@ export async function caseStudyMetadata(key: string): Promise<Metadata> {
  */
 export default function FullCaseStudy({ pageKey }: { pageKey: string }) {
   const info = page(pageKey);
+  // Hidden from the website for now (lib/removed-case-studies.ts): the page is not found, as if it didn't exist.
+  if (isRemovedCaseStudyRoute(info.slug)) notFound();
   // Content held back while in progress (lib/case-studies-on-hold.ts): neither its body nor its scripts are sent.
   if (isCaseStudyOnHold(info.slug)) return <CaseStudyOnHold route={info.slug} />;
   const read = (file: string) => fs.readFileSync(path.join(DIR, pageKey, file), "utf8");
